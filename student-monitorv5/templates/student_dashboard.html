@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>学生监控系统 - 仪表板</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- 新 Bootstrap 核心 CSS 文件 -->
+    <link href="https://cdn.staticfile.org/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- jQuery文件。务必在bootstrap.min.js 之前引入 -->
+    <script src="https://cdn.staticfile.org/jquery/2.1.1/jquery.min.js"></script>
+
+    <!-- 最新的 Bootstrap 核心 JavaScript 文件 -->
+    <script src="https://cdn.staticfile.org/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>学生监控系统</h1>
+            <div class="user-info">
+                欢迎, {{ name }} | <a href="{{ url_for('logout') }}">退出</a>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <h2>监控控制</h2>
+            <div class="control-panel">
+                <div class="status">
+                    <h3>当前状态: <span id="status-indicator">{{ '运行中' if status.mouse or status.keyboard else '已停止' }}</span></h3>
+                    {% if status.start_time %}
+                    <p>开始时间: {{ status.start_time }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="controls">
+<!--                    onclick="startMonitoring()"-->
+                    <button id="start-btn"  data-toggle="modal" data-target="#myModal" {{ 'disabled' if status.mouse or status.keyboard else '' }}>开始监控</button>
+                    <button id="stop-btn" onclick="stopMonitoring()" {{ 'disabled' if not status.mouse and not status.keyboard else '' }}>停止监控</button>
+                </div>
+
+                <div class="options">
+                    <label><input type="checkbox" id="monitor-mouse"  checked> 监控鼠标</label>
+                    <label><input type="checkbox" id="monitor-keyboard" checked> 监控键盘</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="myModalLabel">情绪价值选择</h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" role="form">
+                    <div class="checkbox">
+                        <label>
+                          <input name="type" type="radio" value="A">A 专注 流畅编码，完全投入
+                        </label>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                          <input name="type" type="radio" value="B">B 无聊 简单重复，缺乏挑战
+                        </label>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                          <input name="type" type="radio" value="C">A 困惑 思路卡壳，不知方向
+                        </label>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                          <input name="type" type="radio" value="D">B 沮丧 反复报错，难以解决
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" id="modal-submit">提交更改</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+
+    <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+
+    <script>
+        let isOk = "{{ '1' if status.mouse or status.keyboard else '0'}}"
+        console.log(isOk)
+        $("#modal-submit").click(()=> {
+            console.log('触发提交事件')
+            let type_value = $("input[name='type']:checked").val()
+            console.log('拿到情绪选项', type_value)
+            // 触发开始监听事件！
+            if (isOk === '0'){
+                save_emotion_selected(type_value)
+                startMonitoring()
+            }else{
+                save_emotion_selected(type_value)
+                location.reload();
+            }
+
+        })
+
+        // 定时任务事件
+        setInterval(()=> {
+            // 判断当前事件是否开启
+            console.log('ok')
+            let modalShow = $('#myModal').css('display')
+            console.log(modalShow)
+            if (isOk === '1' && modalShow === 'none')
+           $("#myModal").modal('show')
+        }, 1000*60*2)
+    </script>
+</body>
+</html>
+        
